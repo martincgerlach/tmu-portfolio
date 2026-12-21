@@ -1,0 +1,45 @@
+# Lokalt indhold, originaler, testmateriale og interne links
+.private/
+/research/
+/README.lokal.md
+*.local
+*.local.*
+drive.json
+entries.json
+selection.json
+selected-image*
+
+# Adgangsoplysninger
+.env*
+*.env
+*.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json
+service_role*.json
+
+# Kun skemamigrationer skal i Git. Hold lokale udtræk og CLI-status ude.
+*.sql
+!/supabase/migrations/*.sql
+*.sql.gz
+*.dump
+*.sqlite*
+*.db
+/supabase/.temp/
+/supabase/.branches/
+
+# Genererede filer og lokal værktøjstilstand
+node_modules/
+dist/
+.netlify/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
