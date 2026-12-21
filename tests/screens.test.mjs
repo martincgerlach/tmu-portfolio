@@ -14,7 +14,7 @@ test('empty public site and populated, unindexed demo are separate',()=>{
   assert.doesNotMatch([...site.values()].join(''),/Sne i sporene|Fiktivt eksempel|skitser\.webp/)
   assert.match(site.get('index.html'),/href="om.html">Om mit semester/)
   assert.match(site.get('ugebog.html'),/Første rejsebrev/)
-  assert.match(site.get('projekter.html'),/Se mine planlagte fag/)
+  assert.match(site.get('projekter.html'),/Se mine fag/)
   assert.match(site.get('indlaeg.html'),/Henter indlæg/)
 })
 
@@ -62,4 +62,17 @@ test('journal, home and project links preserve row context and use descriptive d
   }
   assert.match(viewFor([],'projekter.html').body,/href="om.html#fag"/)
   assert.match(viewFor([],'om.html').body,/id="fag"/)
+})
+
+test('about lists only enrolled courses while existing projects keep their course names',()=>{
+  const about=viewFor([], 'om.html').body
+  const codes=[...about.matchAll(/<dt class="code red">([^<]+)<\/dt>/g)].map(match=>match[1])
+  assert.deepEqual(codes,['CRI 300','CRI 500','CMN 448','EID 100'])
+  for(const [course,name] of [['CRI 500','Project Management'],['CMN 448','Intro to Visual Communication'],
+    ['CSE 100','Wicked Problems and Creative Intervention'],['GCM 810','Creativity, Clients and Design']]){
+    for (const live of [false,true]){
+      const project={...demoEntries[1],course}
+      assert.ok(viewFor([project],'story-skilt.html',live).body.includes(name))
+    }
+  }
 })

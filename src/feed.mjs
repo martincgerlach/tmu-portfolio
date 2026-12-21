@@ -1,5 +1,16 @@
 // Shared by the build and the live site. The API never accepts editorial writes here.
-export const courses={'CRI 300':'Digital Design Studio','CSE 100':'Wicked Problems and Creative Intervention','EID 100':'Digital Skills and Innovation','GCM 810':'Creativity, Clients and Design'}
+export const enrolledCourses={
+  'CRI 300':'Digital Design Studio',
+  'CRI 500':'Project Management',
+  'CMN 448':'Intro to Visual Communication',
+  'EID 100':'Digital Skills and Innovation'
+}
+// Older project records can still reference codes from the provisional list.
+export const courses={
+  ...enrolledCourses,
+  'CSE 100':'Wicked Problems and Creative Intervention',
+  'GCM 810':'Creativity, Clients and Design'
+}
 export const photoId=id=>typeof id==='string' && /^[a-f0-9]{64}$/.test(id)
 const text=value=>typeof value==='string' && value.trim().length>0
 const fields=['slug','week','title','body','course','contribution','outcome','photo','alt']

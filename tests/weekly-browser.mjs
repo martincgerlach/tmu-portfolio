@@ -15,7 +15,7 @@ for (const [id,name] of [[photo,'sporvogn'],['c'.repeat(64),'skitser'],['d'.repe
 const letter=(slug,week,title)=>({slug,week,title,body:'Eksempel',photo,alt:'Toronto',course:null})
 const base=[letter('sne',3,'Sne i sporene'),{...letter('skilt',3,'Kan skiltet læses på afstand?'),photo:'c'.repeat(64),course:'CRI 300',contribution:'To forslag',outcome:'Større nummer'}]
 try{
-  for(const width of [320,392,768,1440]){
+  for(const width of [320,390,392,768,1440]){
     const page=await browser.newPage({viewport:{width,height:900}})
     page.setDefaultTimeout(5000)
     const errors=[]
@@ -110,6 +110,26 @@ try{
     await page.locator('#notice').waitFor({state:'hidden'})
     assert.ok(reads>before)
     assert.equal(await page.locator('.archive .row').count(),3)
+    const longTitle='Kan man læse et stoppestedsskilt fra den anden side af gaden i myldretiden?'
+    const longWord='Informationsarkitektur'.repeat(4)
+    live=[{...base[1],course:'CMN 448',title:longTitle},{...base[0],title:longWord}]
+    await page.evaluate(()=>window.dispatchEvent(new Event('online')))
+    await page.getByText(longTitle,{exact:true}).waitFor()
+    async function checkWidth(){
+      await page.evaluate(()=>document.fonts.ready)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Titel ved '+width+' px')
+    }
+    await checkWidth()
+    await page.locator('.site-nav a[href="projekter.html"]').click()
+    await page.getByRole('heading',{name:longTitle}).waitFor()
+    await checkWidth()
+    await page.locator('.project-action').click()
+    await page.getByRole('heading',{name:longTitle}).waitFor()
+    await checkWidth()
+    if(width!==392)await page.screenshot({path:'.private/screens/'+width+'-long-title.png',fullPage:true})
+    await page.locator('.related a').click()
+    await page.getByRole('heading',{name:longWord}).waitFor()
+    await checkWidth()
     assert.deepEqual(errors,[])
     console.log('Uge 03 → 04 · '+width+' px · OK')
     await page.close()

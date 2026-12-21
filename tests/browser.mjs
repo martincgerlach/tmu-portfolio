@@ -16,11 +16,11 @@ const checks=[]
 try {
   await mkdir(output,{recursive:true})
   await Promise.race([once(demo.stdout,'data'),once(demo,'exit').then(()=>{throw Error('Demo unavailable')})])
-  for (const width of [392,1440,320,375,759,760,768,959,960,1280,1920]){
+  for (const width of [320,390,768,1440,375,392,759,760,959,960,1280,1920]){
     const height=width===375?667:width<760?852:960
     const page=await browser.newPage({viewport:{width,height},hasTouch:width<760,reducedMotion:'reduce'})
     page.setDefaultTimeout(5000)
-    const capture=width===392||width===1440
+    const capture=[320,390,392,768,1440].includes(width)
     const errors=[]
     page.on('pageerror',err=>errors.push(err.message))
     const fits=async name=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width+' '+name)
@@ -48,9 +48,13 @@ try {
       checks.push({width,name,...metrics})
       assert.equal(metrics.bad,0)
       if(name==='index'){
-        assert.equal(new Set(metrics.fonts).size,4)
+        assert.equal(new Set(metrics.fonts).size,3)
+        assert.ok(metrics.fonts.includes('Caveat'))
         assert.ok(metrics.rects['.route'][3]<=22,'Ruten skal stå på én linje')
         assert.equal(await page.getByRole('link',{name:'Læs det nyeste rejsebrev',exact:true}).count(),1)
+      }
+      if(name!=='index'){
+        assert.ok(!metrics.fonts.includes('Caveat'))
       }
       if(name==='projekter'){
         const title=metrics.rects['.project-link h2']
@@ -58,7 +62,7 @@ try {
         const image=metrics.rects['.project-image']
         if(width<760){
           assert.ok(title[1]<action[1] && action[1]+action[3]<=image[1],'Titel og handling før billede')
-          if(width===375||width===392) assert.ok(action[1]+action[3]<=height,'Hele handlingen på første skærm')
+          if(width===375||width===390||width===392) assert.ok(action[1]+action[3]<=height,'Hele handlingen på første skærm')
         }
         if(width>=960)assert.ok(image[0]+image[2]<=title[0],'Foto til venstre på desktop')
       }

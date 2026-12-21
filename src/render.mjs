@@ -1,4 +1,4 @@
-import {courses} from './feed.mjs'
+import {courses,enrolledCourses} from './feed.mjs'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const num=n=>String(n).padStart(2,'0')
 const file=e=>'story-'+e.slug+'.html'
@@ -52,8 +52,8 @@ function page({title,body,active},demo,config) {
   <div class="wrap" id="notice" role="status" hidden></div>
   <footer class="wrap">
     <span class="code"><span class="wide">Martin Gerlach   /   </span>Toronto   /   2027</span>
-    <span class="credits">${demo?'<span class="code">Demo · Fiktive indlæg</span>':'<a class="code" href="assets/photos/credits.txt">Fotokilder ↗</a>'}</span>
-    ${active==='ugebog.html'?'<a class="archive-home" href="index.html">Forside ↗</a>':''}
+    <span class="credits">${demo?'<span class="code">Demo · Fiktive indlæg</span>':'<a class="code" href="assets/photos/credits.txt">Fotokilder</a>'}</span>
+    ${active==='ugebog.html'?'<a class="archive-home" href="index.html">Forside</a>':''}
     <a class="to-top" href="#top">Til toppen ↑</a>
   </footer>
 </body></html>`
@@ -68,7 +68,7 @@ function gallery(images, caption, note, hero=false) {
     <div class="photo-grid ${images.length===2?'pair':''}">${images.map(key=>printPhoto(key)).join('')}</div>
     <figcaption>
       <span class="code">${caption}</span>
-      <span class="note">${hero? 'på vej <span class="wide">gennem</span><span class="narrow">i</span> byen' : esc(note)}</span>
+      ${hero ? '<span class="note">på vej <span class="wide">gennem</span><span class="narrow">i</span> byen</span>' : '<span class="caption">'+esc(note)+'</span>'}
     </figcaption>
   </figure>`
 }
@@ -86,14 +86,13 @@ function homePage(entries, url, row) {
         <h1>Postkort <em>fra Toronto</em></h1>
         <span class="stamp" aria-hidden="true"><img src="toronto.svg" width="640" height="660" alt=""><b>Canada</b><i>27</i></span>
       </div>
-      <p class="lead wide">Et semester på Toronto Metropolitan University. Her deler jeg mine designprojekter og små historier fra hverdagen i Canada.</p>
-      <p class="lead narrow">Jeg læser på Toronto Metropolitan University. Her deler jeg designprojekter og små historier fra byen.</p>
-      <a class="cta" href="${destination}">${label} <span aria-hidden="true">↗</span></a>
+      <p class="lead">Et semester på Toronto Metropolitan University. Her deler jeg mine designprojekter og små historier fra hverdagen i Canada.</p>
+      <a class="cta" href="${destination}">${label}</a>
     </div>
     ${gallery(['skyline','sporvogn','metro'],'01–03   /   Toronto<span class="wide">, Ontario</span>','',true)}
   </section>
   <section id="journal">
-    <div class="heading"><h2>Fra ugebogen</h2><a href="ugebog.html">Hele ugebogen ↗</a></div>
+    <div class="heading"><h2>Fra ugebogen</h2><a href="ugebog.html">Hele ugebogen</a></div>
     ${teaser || '<p class="empty">Det første rejsebrev kommer, når jeg tager fra København til Toronto i januar.</p>'}
   </section>`
 }
@@ -112,10 +111,10 @@ function aboutPage() {
     </figure>
   </section>
   <section class="courses columns" id="fag" tabindex="-1">
-    <h2>Mine planlagte fag</h2>
-    <dl>${Object.entries(courses).map(([code,name])=>`<div><dt class="code red">${code}</dt><dd lang="en">${name}</dd></div>`).join('')}</dl>
+    <h2>Mine fag</h2>
+    <dl>${Object.entries(enrolledCourses).map(([code,name])=>`<div><dt class="code red">${code}</dt><dd lang="en">${name}</dd></div>`).join('')}</dl>
   </section>
-  <p class="crosslink"><a href="ugebog.html">Gå til ugebogen ↗</a></p>`
+  <p class="crosslink"><a href="ugebog.html">Gå til ugebogen</a></p>`
 }
 
 function excerpt(value) {
@@ -123,9 +122,9 @@ function excerpt(value) {
   return esc(first.length > 118 ? first.slice(0,115).replace(/\s+\S*$/,'') + '…' : first)
 }
 
-function headline(e) {
-  if (!e.accent) return esc(e.title)
-  return esc(e.title.slice(0,-e.accent.length)) + `<em>${esc(e.accent)}</em>`
+function storyTitle(e,level) {
+  const title = e.accent ? esc(e.title.slice(0,-e.accent.length)) + `<em>${esc(e.accent)}</em>` : esc(e.title)
+  return `<h${level}${e.title.length>42?' class="long-title"':''}>${title}</h${level}>`
 }
 
 function signProof(numberFirst) {
@@ -144,20 +143,20 @@ function projectsPage(entries, url, image) {
       <a class="project-link" id="indlaeg-${e.slug}" href="${url(e,'projekter')}">
         <div class="project-copy">
           <p class="code red">Uge ${num(e.week)}   /   ${esc(e.course)}</p>
-          <h2>${headline(e)}</h2>
-          <span class="project-action">Se projekt <span aria-hidden="true">↗</span></span>
+          ${storyTitle(e,2)}
+          <span class="project-action">Se projekt</span>
           <p>${excerpt(e.intro||e.contribution)}</p>
         </div>
         <div class="project-image">${image(e,false)}
           ${e.signStudy?`<div class="proof" aria-hidden="true">${signProof(true)}</div>`:''}
         </div>
       </a>
-      ${related?`<p class="crosslink"><a href="${url(related)}">Læs rejsebrevet fra samme uge ↗</a></p>`:''}
+      ${related?`<p class="crosslink"><a href="${url(related)}">Læs rejsebrevet fra samme uge</a></p>`:''}
     </article>`
   }).join('')
-  return `<div class="page-heading"><p class="code red">TMU    /    Designprojekter</p><h1>Projekter</h1>
-      ${list?'<p class="nameplate">Her er mine designprojekter fra TMU. Se, hvad jeg selv har lavet, og hvordan jeg greb opgaven an.</p>':''}</div>
-    ${list||'<p class="empty">Her vil jeg vise min proces fra første skitse til færdigt design. Det første projekt kommer i løbet af semesteret.</p><p class="crosslink"><a href="om.html#fag">Se mine planlagte fag ↗</a></p>'}`
+  return `<div class="page-heading"><h1>Projekter</h1>
+      ${list?'<p class="nameplate">Fra den første skitse til det færdige design. Her viser jeg, hvad jeg selv har lavet, og hvad jeg ville prøve næste gang.</p>':''}</div>
+    ${list||'<p class="empty">Her vil jeg vise min proces fra første skitse til færdigt design. Det første projekt kommer i løbet af semesteret.</p><p class="crosslink"><a href="om.html#fag">Se mine fag</a></p>'}`
 }
 
 function articleBody(e, image, demo) {
@@ -171,7 +170,7 @@ function articleBody(e, image, demo) {
   const paragraphs = e.body.split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join('')
   if (project) {
     return `<article class="case">${top}
-      <h1>${headline(e)}</h1>
+      ${storyTitle(e,1)}
       <div class="summary">
         <section><h2>Mit bidrag</h2><p>${esc(e.contribution)}</p></section>
         <section><h2>Resultat</h2><p>${esc(e.outcome)}</p></section>
@@ -185,7 +184,7 @@ function articleBody(e, image, demo) {
   }
   return `<article class="letter">${top}
     <div class="letter-title">
-      <h1>${headline(e)}</h1>
+      ${storyTitle(e,1)}
       ${e.intro?`<p>${esc(e.intro)}</p>`:''}
     </div>
     ${e.gallery?gallery(e.gallery,esc(e.place),e.note):e.photo?image(e,false):''}
@@ -229,7 +228,7 @@ export function viewFor(entries,view,live=false,demo=false) {
       <div class="page-heading">
         <div><p class="code red">Toronto    /    Jan–maj 2027</p><h1>Ugebog</h1>
           ${first?'<p class="nameplate">Rejsebreve og designprojekter fra Toronto, nyeste først.</p>':''}</div>
-        ${first?`<a href="${url(first)}">Læs fra begyndelsen ↗</a>`:''}
+        ${first?`<a href="${url(first)}">Læs fra begyndelsen</a>`:''}
       </div>
       ${entries.map(e=>row(e,true)).join('') || '<p class="empty">Første rejsebrev kommer i januar. Imens kan du <a href="om.html">læse om opholdet</a>.</p>'}
     </section>`}
