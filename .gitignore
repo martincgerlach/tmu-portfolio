@@ -1,0 +1,8 @@
+node_modules/
+.private/
+dist/
+.env*
+!.env.example
+.DS_Store
+supabase/.temp/
+supabase/.branches/

@@ -1,0 +1,31 @@
+{
+  "name": "toronto-2027",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node scripts/site.mjs --serve",
+    "build": "node scripts/site.mjs",
+    "build:demo": "node scripts/site.mjs --demo",
+    "test": "node --test tests/*.test.mjs",
+    "drive": "node scripts/drive.mjs",
+    "db:sync": "node scripts/database.mjs",
+    "preview:demo": "node scripts/site.mjs --serve --demo",
+    "db:start": "node scripts/start-local.mjs",
+    "db:stop": "npx --yes supabase@3.7.0 stop",
+    "test:browser": "node tests/browser.mjs && node tests/weekly-browser.mjs",
+    "preview:local": "node scripts/site.mjs --serve --local",
+    "cloud:check": "node scripts/cloud.mjs",
+    "cloud:prepare": "node scripts/cloud.mjs --prepare"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "postgres": "4.3.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
